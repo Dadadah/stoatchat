@@ -93,6 +93,61 @@ apps() {
   fi
 }
 
+service() {
+  touch -am \
+    crates/core/config/src/lib.rs \
+    crates/core/database/src/lib.rs \
+    crates/core/models/src/lib.rs \
+    crates/core/parser/src/lib.rs \
+    crates/core/permissions/src/lib.rs \
+    crates/core/presence/src/lib.rs \
+    crates/core/result/src/lib.rs \
+    crates/core/coalesced/src/lib.rs \
+    crates/core/ratelimits/src/lib.rs
+  
+
+  TARGET_SERVICE=""
+
+  case "$1" in
+  "bonfire")
+    TARGET_SERVICE="revolt-bonfire"
+    touch -am crates/bonfire/src/main.rs
+    ;;
+  "crond")
+    TARGET_SERVICE="revolt-crond"
+    touch -am crates/daemons/crond/src/main.rs
+    ;;
+  "pushd")
+    TARGET_SERVICE="revolt-pushd"
+    touch -am crates/daemons/pushd/src/main.rs
+    ;;
+  "voice-ingress")
+    TARGET_SERVICE="revolt-voice-ingress"
+    touch -am crates/daemons/voice-ingress/src/main.rs
+    ;;
+  "delta")
+    TARGET_SERVICE="revolt-delta"
+    touch -am crates/delta/src/main.rs
+    ;;
+  "autumn")
+    TARGET_SERVICE="revolt-autumn"
+    ;;
+  "gifbox")
+    TARGET_SERVICE="revolt-gifbox"
+    ;;
+  "january")
+    TARGET_SERVICE="revolt-january"
+    ;;
+  esac
+
+  if [ -z "$TARGETARCH" ]; then
+    cargo build -j 10 --locked --release --bin "${TARGET_SERVICE}"
+  else
+    cargo build -j 10 --locked --release --target "${BUILD_TARGET}" --bin "${TARGET_SERVICE}"
+    mv target _target && mv _target/"${BUILD_TARGET}" target
+  fi
+}
+
 if [ -z "$TARGETARCH" ]; then
   :
 else
